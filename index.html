@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 :root { color-scheme: light dark; --bg: #e6eff2; --card: #fff; --ink: #14303a; --soft: #4b6570; --line: #b9cbd2; --band: #bfe3d3;
-  --ja: #0b6e52; --kurz: #865600; --nein: #a1382a; --ruhig: #33586a; --focus: #0b63b8; --fox: #c94f14; --wall: #f6dfc4; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0f2129; --card: #19313b; --ink: #eaf3f6; --soft: #a9c0c9; --line: #3b5662; --band: #1f6650; --focus: #8cc8ff; --fox: #ff9a5c; --wall: #3a3340; } }
+  --ja: #0b6e52; --kurz: #865600; --nein: #a1382a; --ruhig: #33586a; --focus: #0b63b8; --accent: #c94f14; --wall: #f6dfc4; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f2129; --card: #19313b; --ink: #eaf3f6; --soft: #a9c0c9; --line: #3b5662; --band: #1f6650; --focus: #8cc8ff; --accent: #ff9a5c; --wall: #3a3340; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.4 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 main { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
@@ -41,10 +41,10 @@ label { display: grid; gap: 4px; font-size: 15px; color: var(--soft); } label in
 .vals { display: grid; gap: 12px; }
 .val .line { display: flex; justify-content: space-between; gap: 10px; } .val b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .scale { position: relative; height: 18px; margin-top: 6px; border-radius: 9px; background: var(--bg); }
-.scale i { position: absolute; top: 0; bottom: 0; background: var(--band); } .scale u { position: absolute; top: -1px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--fox); border: 3px solid var(--card); }
+.scale i { position: absolute; top: 0; bottom: 0; background: var(--band); } .scale u { position: absolute; top: -1px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--accent); border: 3px solid var(--card); }
 .hours { display: flex; gap: 6px; overflow-x: auto; padding: 3px 3px 8px; margin: 0 -3px; -webkit-overflow-scrolling: touch; list-style: none; }
 .hours li { flex: 0 0 66px; text-align: center; font-size: 14px; border-radius: 12px; padding: 6px 2px; border: 2px solid transparent; font-variant-numeric: tabular-nums; }
-.hours li.best { border-color: var(--fox); background: var(--bg); }
+.hours li.best { border-color: var(--accent); background: var(--bg); }
 .hours b { display: flex; align-items: flex-start; justify-content: center; margin: 4px 5px; padding-top: 5px; border-radius: 12px; color: #fff; font-size: 15px; }
 .hours .tube { display: flex; flex-direction: column; justify-content: flex-end; height: 104px; }
 .hours .ja b { background: var(--ja); } .hours .kurz b { background: var(--kurz); } .hours .nein b { background: var(--nein); }
@@ -53,7 +53,7 @@ label { display: grid; gap: 4px; font-size: 15px; color: var(--soft); } label in
 summary { font-weight: 700; font-size: 18px; cursor: pointer; min-height: 30px; } details[open] summary { margin-bottom: 10px; } .row:has(label) { align-items: end; } details.card { display: block; } details .small, details .err { margin-top: 10px; } #placemsg:empty, #found:empty, #hints:empty { display: none; } #change { flex: none; white-space: nowrap; }
 #gps { background: #c94f14; border-color: #c94f14; color: #fff; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } } @keyframes wag { 50% { transform: rotate(7deg); } } @keyframes fall { to { transform: translateY(40px); } }
-.blink { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; } .wag { animation: wag 3.2s ease-in-out infinite; transform-origin: 70px 190px; } .fall { animation: fall 1.1s linear infinite; } .fall.slow { animation-duration: 3.5s; }
+.blink { animation: blink 5s infinite; transform-box: fill-box; transform-origin: center; } .wag { animation: wag 3.2s ease-in-out infinite; transform-origin: 134px 160px; } .fall { animation: fall 1.1s linear infinite; } .fall.slow { animation-duration: 3.5s; }
 @media (prefers-reduced-motion: reduce) { .blink, .wag, .fall { animation: none; } }
 footer { color: var(--soft); font-size: 14px; } footer a { color: inherit; }
 </style>
@@ -62,7 +62,7 @@ footer { color: var(--soft); font-size: 14px; } footer a { color: inherit; }
 <main>
   <div class="top"><div><b id="place">Lüften</b><span id="outside"></span></div><button id="change" hidden>Ort ändern</button></div>
 
-  <div class="stage"><div id="fox"></div><section class="hero" id="hero" aria-live="polite" hidden><h1 id="answer"></h1><p id="why"></p></section></div>
+  <div class="stage"><div id="tier"></div><section class="hero" id="hero" aria-live="polite" hidden><h1 id="answer"></h1><p id="why"></p></section></div>
 
   <section class="card" id="chooser" hidden>
     <h2>Für welchen Ort?</h2>
@@ -157,13 +157,13 @@ const Kern = (() => {
 })();
 </script>
 
-<script id="fuchs">
+<script id="igel">
 "use strict";
-/* ===== Fuchs am Fenster. mood: yes, short, wait, no, calm, hello, lost =====
+/* ===== Igel am Fenster. mood: yes, short, wait, no, calm, hello, lost =====
    sky: clear, cloud, rain, snow; storm, night, cold, hot: Ja/Nein */
-const Fuchs = (() => {
-  const O = "#ee7a34", D = "#c95a1c", W = "#fff6ea", K = "#3b2320", R = "#d63f3a";
-  const LABEL = { yes: "Der Fuchs freut sich am offenen Fenster", short: "Der Fuchs öffnet das Fenster nur einen Flügel weit und zwinkert", wait: "Der Fuchs döst vor dem geschlossenen Fenster", no: "Der Fuchs schaut skeptisch, das Fenster ist zu", calm: "Der Fuchs sitzt entspannt mit einer Tasse Tee am Fenster", hello: "Ein Fuchs begrüßt dich am Fenster", lost: "Der Fuchs schaut ratlos" };
+const Igel = (() => {
+  const O = "#dba775", D = "#c95a1c", W = "#fdebd0", K = "#3b2320", R = "#d63f3a", P = "#8b5a3c";
+  const LABEL = { yes: "Der Igel freut sich am offenen Fenster", short: "Der Igel öffnet das Fenster nur einen Flügel weit und zwinkert", wait: "Der Igel döst vor dem geschlossenen Fenster", no: "Der Igel schaut skeptisch, das Fenster ist zu", calm: "Der Igel sitzt entspannt mit einer Tasse Tee am Fenster", hello: "Ein Igel begrüßt dich am Fenster", lost: "Der Igel schaut ratlos" };
   const line = (d, w = 4, c = K) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const cloud = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><circle cx="0" cy="0" r="15"/><circle cx="19" cy="-9" r="19"/><circle cx="41" cy="0" r="14"/><rect x="-2" y="-2" width="45" height="17" rx="8"/></g>`;
   function sky(o) {
@@ -184,10 +184,12 @@ const Fuchs = (() => {
     const l = mood === "yes" || mood === "hello", rr = l || mood === "short", grip = rr ? "" : `<rect x="264" y="92" width="8" height="22" rx="4" fill="#a98a63"/>`;
     return `<rect x="193" y="19" width="150" height="156" rx="6" fill="none" stroke="${E}" stroke-width="14"/><rect x="193" y="19" width="150" height="156" rx="5" fill="none" stroke="${F}" stroke-width="8"/>` + (l ? wingL : pane(198, 68)) + (rr ? wingR : pane(270, 68)) + grip;
   }
+  /* Stachelkranz: n Zacken zwischen den Radien a (Tal) und b (Spitze) */
+  const spikes = (x, y, a, b, n, turn, c) => `<path d="M${Array.from({ length: n * 2 }, (_, i) => { const w = (i + turn) * Math.PI / n, q = i % 2 ? b : a; return (x + q * Math.sin(w)).toFixed(1) + " " + (y - q * Math.cos(w)).toFixed(1); }).join("L")}Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
   function face(m, hot) {
     const eye = (x, r = 6.5) => `<g class="blink"><circle cx="${x}" cy="-13" r="${r}" fill="${K}"/><circle cx="${x + 2.2}" cy="-15.5" r="2.1" fill="#fff"/></g>`;
     const happy = x => line(`M${x - 8} -10q8 -11 16 0`, 4.5), shut = x => line(`M${x - 8} -13q8 8 16 0`, 4.5);
-    const nose = `<path d="M-9 17q9-6 18 0q-1 9-9 11q-8-2-9-11Z" fill="${K}"/>`, blush = `<g fill="#ff9d86" opacity=".65"><ellipse cx="-37" cy="6" rx="8" ry="5"/><ellipse cx="37" cy="6" rx="8" ry="5"/></g>`;
+    const nose = `<ellipse cx="0" cy="17" rx="12" ry="9.5" fill="${K}"/><ellipse cx="-4" cy="13.5" rx="3.6" ry="2.3" fill="#ffffffaa"/>`, blush = `<g fill="#ff9d86" opacity=".65"><ellipse cx="-37" cy="6" rx="8" ry="5"/><ellipse cx="37" cy="6" rx="8" ry="5"/></g>`;
     const smile = line("M-10 32q5 6 10 0q5 6 10 0", 3.2);
     if (m === "yes") return happy(-24) + happy(24) + blush + nose + `<path d="M-9 31h18q-1 11-9 11t-9-11Z" fill="${K}"/><path d="M-5 39q5-4 10 0q-2 3-5 3t-5-3Z" fill="#ff8f84"/>`;
     if (m === "short") return eye(-24) + happy(24) + blush + nose + smile;
@@ -198,25 +200,25 @@ const Fuchs = (() => {
     return eye(-24) + eye(24) + blush + nose + smile;
   }
   function draw(o) {
-    const m = o.mood, sad = m === "no" || m === "lost" || o.storm, tilt = m === "wait" ? 9 : m === "lost" ? -8 : m === "short" ? -4 : 0;
-    const ear = k => `<g transform="scale(${k} 1) rotate(${sad ? 17 : 0} 34 -40)"><path d="M10 -46L38 -86Q44 -92 47 -84L57 -20Z" fill="${O}"/><path d="M38 -86Q44 -92 47 -84L50 -62L30 -74Z" fill="${K}"/><path d="M27 -47L41 -68L47 -34Z" fill="#ffc9a3"/></g>`;
+    const m = o.mood, tilt = m === "wait" ? 9 : m === "lost" ? -8 : m === "short" ? -4 : 0;
+    const S1 = o.dark ? "#a0745a" : "#5f3f30", S2 = o.dark ? "#7d5744" : "#80573f", tip = o.storm ? 77 : m === "no" ? 72 : 66, turn = o.storm ? .55 : 0;
+    const ear = k => `<g transform="translate(${k * 43} -33)"><circle r="12" fill="${O}"/><circle r="6.5" fill="#f3a98c"/></g>`;
     const scarf = o.cold || o.storm, rain = o.sky === "rain", hat = !rain && o.cold;
     const wool = scarf ? `<g><path d="M-40 47Q0 66 40 47L42 62Q0 82 -42 62Z" fill="${R}"/>` + (o.storm ? `<path d="M34 54Q58 40 70 54T100 50L102 64Q84 74 70 68T38 70Z" fill="${R}"/>` : `<path d="M12 62h20l3 36h-20Z" fill="${R}"/>` + line("M17 86h16", 4, "#ffd9c9")) + line("M-24 58l-2 13M0 62v13M24 58l2 13", 4, "#ffd9c9") + "</g>" : "";
     const top = rain ? `<path d="M-46 -40Q-42 -82 0 -82T46 -40Z" fill="#ffc933"/><path d="M-66 -36Q0 -60 66 -36Q62 -26 52 -28Q0 -46 -52 -28Q-62 -26 -66 -36Z" fill="#eda900"/>`
       : hat ? `<path d="M-38 -46Q-34 -84 0 -84T38 -46Z" fill="#2f7f8c"/><path d="M-43 -52Q0 -68 43 -52L42 -37Q0 -53 -42 -37Z" fill="#fff"/><circle cx="0" cy="-84" r="10" fill="#fff"/>` : "";
     const shades = o.hot ? `<g fill="${K}"><path d="M-44 -25h38q2 23-17 23t-21-23Z"/><path d="M44 -25h-38q-2 23 17 23t21-23Z"/><rect x="-8" y="-25" width="16" height="5"/></g>` + line("M-36 -18l8 0M14 -18l8 0", 3, "#ffffff99") : "";
     const mug = m === "calm" ? `<g transform="translate(163 156)"><path d="M-17 0h34v22q0 12-12 12h-10q-12 0-12-12Z" fill="#2f7f8c"/>${line("M17 6q13 0 11 10t-13 9", 5, "#2f7f8c")}${line("M-6 -8q-5-7 0-13t0-12M8 -8q-5-7 0-13t0-12", 3.5, o.dark ? "#ffffffaa" : "#b98f6c")}</g>` : "";
-    const paw = x => `<ellipse cx="${x}" cy="189" rx="15" ry="9" fill="${K}"/>`;
-    const arms = m === "calm" ? paw(80) + paw(140) : m === "hello" || m === "yes" ? paw(80) + `<path d="M134 160Q160 152 163 122" fill="none" stroke="${O}" stroke-width="21" stroke-linecap="round"/><circle cx="163" cy="119" r="13" fill="${K}"/>` : paw(80) + paw(126);
-    const extra = m === "wait" ? `<g fill="none" stroke="${o.dark ? "#ffe3c4" : "#7a5a48"}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M150 62h11l-11 13h11"/><path d="M166 34h15l-15 17h15"/></g>` : m === "lost" ? `<g>${line("M158 40q2-12 13-11t10 12q-1 7-10 12v6", 6, o.dark ? "#ffe3c4" : "#7a5a48")}<circle cx="171" cy="70" r="4" fill="${o.dark ? "#ffe3c4" : "#7a5a48"}"/></g>` : "";
-    return `<svg viewBox="0 0 360 216" role="img" aria-label="${LABEL[m]}"><defs><clipPath id="fw"><rect x="196" y="22" width="144" height="150"/></clipPath></defs>
+    const paw = x => `<ellipse cx="${x}" cy="189" rx="14" ry="8.5" fill="${P}"/>`;
+    const arms = m === "calm" ? paw(80) + paw(140) : m === "hello" || m === "yes" ? paw(80) + `<g class="wag"><path d="M134 160Q160 152 163 122" fill="none" stroke="${O}" stroke-width="19" stroke-linecap="round"/><circle cx="163" cy="119" r="12" fill="${P}"/></g>` : paw(80) + paw(126);
+    const extra = m === "wait" ? `<g fill="none" stroke="${o.dark ? "#ffe3c4" : "#7a5a48"}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M153 44h11l-11 13h11"/><path d="M168 18h14l-14 16h14"/></g>` : m === "lost" ? `<g>${line("M158 40q2-12 13-11t10 12q-1 7-10 12v6", 6, o.dark ? "#ffe3c4" : "#7a5a48")}<circle cx="171" cy="70" r="4" fill="${o.dark ? "#ffe3c4" : "#7a5a48"}"/></g>` : "";
+    return `<svg viewBox="0 0 360 216" role="img" aria-label="${LABEL[m]}"><defs><clipPath id="fb"><rect x="0" y="0" width="360" height="190"/></clipPath><clipPath id="fw"><rect x="196" y="22" width="144" height="150"/></clipPath></defs>
       ${sky(o)}${windowFrame(m)}<rect x="0" y="192" width="360" height="24" fill="${o.dark ? "#6b4a35" : "#b9835a"}"/><rect x="0" y="189" width="360" height="8" rx="4" fill="${o.dark ? "#8a6247" : "#dba878"}"/>
-      <g class="wag"><path d="M70 188C18 192 -2 150 20 112C24 104 34 104 36 113C42 140 58 146 80 152Z" fill="${D}"/><path d="M20 112C24 104 34 104 36 113Q38 123 42 130Q28 126 15 126Q16 119 20 112Z" fill="${W}"/></g>
-      <path d="M56 190C52 148 72 128 103 128S154 148 150 190Z" fill="${O}"/><path d="M78 190C76 160 88 144 103 144S130 160 128 190Z" fill="${W}"/>
-      <g transform="translate(103 ${m === "wait" ? 104 : 98}) rotate(${tilt})">${wool}${ear(1)}${ear(-1)}
-        <path d="M-60 -10C-60 -42 -32 -56 0 -56S60 -42 60 -10C60 12 30 40 0 48C-30 40 -60 12 -60 -10Z" fill="${O}"/>
-        <path d="M-60 -8C-44 -8 -16 0 -11 16Q0 8 11 16C16 0 44 -8 60 -8C59 13 30 40 0 48C-30 40 -59 13 -60 -8Z" fill="${W}"/>${face(m, o.hot)}${shades}${top}</g>
-      ${arms}${mug}${extra}</svg>`;
+      <g transform="translate(-11 0)"><g clip-path="url(#fb)">${spikes(103, 172, 54, 66, 24, turn, S1)}${spikes(103, 172, 46, 56, 22, turn, S2)}</g>
+      <path d="M61 190C58 150 76 130 103 130S148 150 145 190Z" fill="${O}"/><path d="M76 190C74 162 86 146 103 146S132 162 130 190Z" fill="${W}"/>
+      <g transform="translate(103 ${m === "wait" ? 104 : 98}) rotate(${tilt})">${spikes(0, -6, 53, tip, 26, turn, S1)}${spikes(0, -6, 45, tip - 11, 24, turn, S2)}${wool}${ear(1)}${ear(-1)}
+        <path d="M0 -34C-12 -50 -50 -44 -52 -8C-54 26 -26 47 0 47S54 26 52 -8C50 -44 12 -50 0 -34Z" fill="${W}"/>${face(m, o.hot)}${shades}${top}</g>
+      ${arms}${mug}</g>${extra}</svg>`;
   }
   return { draw, LABEL };
 })();
@@ -279,9 +281,9 @@ function reason(a, h) {
     default: return `Deine Luftfeuchtigkeit ist mit ${pct(h)} schon gut.` + (a.short ? ` Wenn du lüftest, dann kurz: ${dry}.` : " Du kannst lüften, sie bleibt im guten Bereich.");
   }
 }
-let foxKey = "";
+let igelKey = "";
 const dark = matchMedia("(prefers-color-scheme: dark)");
-function drawFox(mood) {
+function drawIgel(mood) {
   const o = { mood, sky: "clear", dark: dark.matches };
   if (W) {
     const c = W.now.code, w = Kern.weather(W.now), snow = w.wet === "Schnee" || (c >= 71 && c <= 77) || c === 85 || c === 86;
@@ -289,7 +291,7 @@ function drawFox(mood) {
     o.sky = snow ? "snow" : rain ? "rain" : c >= 2 ? "cloud" : "clear";
     o.storm = w.wind === "Sturm"; o.night = W.now.day != null ? !W.now.day : h < 7 || h > 19; o.cold = snow || W.now.t <= 5; o.hot = W.now.t >= 25 && !o.night && !rain && !o.storm;
   }
-  const key = JSON.stringify(o); if (key !== foxKey) { foxKey = key; $("fox").innerHTML = Fuchs.draw(o); }
+  const key = JSON.stringify(o); if (key !== igelKey) { igelKey = key; $("tier").innerHTML = Igel.draw(o); }
 }
 dark.addEventListener("change", () => render());
 const cls = a => !a.ok ? "nein" : a.short ? "kurz" : "ja";
@@ -306,7 +308,7 @@ function render() {
   $("reset").hidden = !own;
   $("innote").textContent = own ? `Eingegeben: ${new Date(S.inn.at).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })} Uhr.` + (old ? " Das ist länger her. Stimmen die Werte noch?" : "")
     : `Ohne eigene Werte rechnet die App mit ${deg(S.set.std)}.`;
-  if (!ready) { drawFox($("problem").hidden ? "hello" : "lost"); return; }
+  if (!ready) { drawIgel($("problem").hidden ? "hello" : "lost"); return; }
 
   const a = Kern.assess(W.now, inn, S.set), now = Date.now() / 1000, today = dayOf(now);
   // Bis Mitternacht, abends mindestens 16 Stunden voraus.
@@ -319,7 +321,7 @@ function render() {
   $("answer").textContent = later ? "Besser " + clock(b.top) : !a.ok ? "Lieber nicht" : !a.need ? "Nicht nötig" : a.short ? "Kurz lüften" : "Ja, jetzt lüften";
   $("hero").className = "hero " + (a.ok && !a.need ? "" : cls(a));
   $("why").textContent = reason(a, inn.h);
-  drawFox(later ? "wait" : !a.ok ? "no" : !a.need ? "calm" : a.short ? "short" : "yes");
+  drawIgel(later ? "wait" : !a.ok ? "no" : !a.need ? "calm" : a.short ? "short" : "yes");
 
   // Regen- und Sturmhinweis: jetzt oder in den nächsten drei Stunden
   const w = Kern.weather(W.now), soon = hours.slice(0, 4), g = Math.max(W.now.gust || 0, ...soon.map(x => x.gust || 0)), hints = [];
