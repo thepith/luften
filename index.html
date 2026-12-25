@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lüften</title>
+<meta name="description" content="Sagt dir, ob und wann sich Lüften lohnt.">
+<meta name="theme-color" content="#e6eff2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2129" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lüften">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root { color-scheme: light dark; --bg: #e6eff2; --card: #fff; --ink: #14303a; --soft: #4b6570; --line: #b9cbd2; --band: #bfe3d3;
+  --ja: #0b6e52; --kurz: #865600; --nein: #a1382a; --ruhig: #33586a; --focus: #0b63b8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f2129; --card: #19313b; --ink: #eaf3f6; --soft: #a9c0c9; --line: #3b5662; --band: #1f6650; --focus: #8cc8ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.4 system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+main { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+  padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); }
+[hidden] { display: none !important; }
+h1, h2, p { margin: 0; } h2 { font-size: 18px; }
+button, input { font: inherit; color: inherit; }
+button { min-height: 46px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 600; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .5; }
+input { width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+input[aria-invalid=true] { border: 2px solid var(--nein); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.top b { display: block; font-size: 19px; overflow-wrap: anywhere; } .top span, .small { color: var(--soft); font-size: 15px; }
+.card { background: var(--card); border-radius: 16px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; } .row > .fix { flex: none; }
+.found { display: grid; gap: 6px; } .found button { text-align: left; font-weight: 400; }
+.hero { border-radius: 20px; padding: 22px 18px; color: #fff; background: var(--ruhig); display: grid; gap: 8px; }
+.hero h1 { font-size: 34px; line-height: 1.1; text-wrap: balance; } .hero.ja { background: var(--ja); } .hero.kurz { background: var(--kurz); } .hero.nein { background: var(--nein); }
+.hint { border: 2px solid var(--kurz); border-radius: 14px; padding: 11px 14px; background: var(--card); }
+label { display: grid; gap: 4px; font-size: 15px; color: var(--soft); } label input { font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.err { color: var(--nein); font-weight: 600; } @media (prefers-color-scheme: dark) { .err { color: #ffb0a3; } }
+.vals { display: grid; gap: 12px; }
+.val .line { display: flex; justify-content: space-between; gap: 10px; } .val b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scale { position: relative; height: 14px; margin-top: 5px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+.scale i { position: absolute; top: 0; bottom: 0; background: var(--band); } .scale u { position: absolute; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; background: var(--ink); }
+.hours { display: flex; gap: 6px; overflow-x: auto; padding: 3px 3px 8px; margin: 0 -3px; -webkit-overflow-scrolling: touch; list-style: none; }
+.hours li { flex: 0 0 66px; text-align: center; font-size: 14px; border-radius: 12px; padding: 6px 2px; border: 2px solid transparent; font-variant-numeric: tabular-nums; }
+.hours li.best { border-color: var(--ink); }
+.hours b { display: block; margin: 4px 3px; padding: 8px 0; border-radius: 8px; color: #fff; font-size: 16px; background: var(--ruhig); }
+.hours .ja b { background: var(--ja); } .hours .kurz b { background: var(--kurz); } .hours .nein b { background: var(--nein); }
+.hours span { display: block; } .hours em { display: block; font-style: normal; font-size: 13px; font-weight: 700; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; } .key span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; background: var(--c); }
+summary { font-weight: 700; font-size: 18px; cursor: pointer; min-height: 30px; } details[open] summary { margin-bottom: 10px; } .row:has(label) { align-items: end; } details.card { display: block; } details .small, details .err { margin-top: 10px; } #placemsg:empty, #found:empty, #hints:empty { display: none; } #change { flex: none; white-space: nowrap; }
+footer { color: var(--soft); font-size: 14px; } footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><b id="place">Lüften</b><span id="outside"></span></div><button id="change" hidden>Ort ändern</button></div>
+
+  <section class="card" id="chooser" hidden>
+    <h2>Für welchen Ort?</h2>
+    <form class="row" id="search"><input id="q" aria-label="Ort oder Postleitzahl" placeholder="Ort oder Postleitzahl" autocomplete="off" enterkeyhint="search"><button class="fix">Suchen</button></form>
+    <button id="gps">Meinen Standort verwenden</button>
+    <p class="small" id="placemsg" role="status"></p>
+    <div class="found" id="found"></div>
+  </section>
+
+  <section class="card" id="problem" hidden><p id="problemtext" role="alert"></p><button id="retry">Erneut versuchen</button></section>
+
+  <section class="hero" id="hero" aria-live="polite" hidden><h1 id="answer"></h1><p id="why"></p></section>
+  <div id="hints"></div>
+
+  <section class="card" id="indoor">
+    <h2>In deiner Wohnung</h2>
+    <div class="row">
+      <label>Temperatur in °C<input id="t" inputmode="decimal" autocomplete="off"></label>
+      <label>Luftfeuchtigkeit in %<input id="h" inputmode="decimal" autocomplete="off" placeholder="optional"></label>
+    </div>
+    <p class="err" id="inerr" role="alert" hidden></p>
+    <p class="small" id="innote"></p>
+    <button id="reset" hidden>Innenwerte zurücksetzen</button>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <h2 id="resulthead"></h2><div class="vals" id="vals"></div><p class="small" id="resultnote"></p>
+  </section>
+
+  <section class="card" id="day" hidden>
+    <h2>Wann am besten?</h2><p id="best"></p>
+    <ul class="hours" id="hours" tabindex="0" aria-label="Stunden im Überblick"></ul>
+    <div class="key small"><span style="--c:var(--ja)">gut</span><span style="--c:var(--kurz)">nur kurz</span><span style="--c:var(--nein)">ungünstig</span></div>
+    <p class="small" id="daynote"></p>
+  </section>
+
+  <details class="card"><summary>Einstellungen</summary>
+    <div class="row"><label>Von %<input id="lo" inputmode="decimal" autocomplete="off"></label><label>Bis %<input id="hi" inputmode="decimal" autocomplete="off"></label><label>Standard °C<input id="std" inputmode="decimal" autocomplete="off"></label></div>
+    <p class="err" id="seterr" role="alert" hidden></p>
+    <p class="small">Von und bis legen den guten Bereich der Luftfeuchtigkeit fest. Die Standardtemperatur gilt, solange du keine eigene Innentemperatur eingibst. Ab 4 °C darüber gilt es drinnen als zu warm.</p>
+  </details>
+
+  <footer>Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>), Orte: <a href="https://www.geonames.org/">GeoNames</a>. Alle Ergebnisse sind Schätzungen.</footer>
+</main>
+
+<script id="kern">
+"use strict";
+/* ===== Berechnung. Kennt keine Oberfläche. =====
+   Maßgeblich ist der Dampfdruck (Wassergehalt), nicht die relative Feuchte. */
+const Kern = (() => {
+  const sat = t => 6.112 * Math.exp(17.62 * t / (243.12 + t));            // Sättigungsdampfdruck in hPa (Magnus)
+  const vap = (t, h) => sat(t) * h / 100;
+  /* Feuchte bei Innentemperatur ti, nachdem der Anteil x der Raumluft ersetzt und wieder auf ti erwärmt ist. */
+  const after = (out, ti, h, x) => {
+    const eo = vap(out.t, out.h), ei = h == null ? eo : vap(ti, h);
+    return Math.min(100, (ei + x * (eo - ei)) / sat(ti) * 100);
+  };
+  /* ok: Lüften ist günstig. short: nur kurz. need: Es gibt einen Anlass. why: Grund für den Text. */
+  function assess(out, inn, s) {
+    const { t, h } = inn, full = after(out, t, h, 1), half = after(out, t, h, .5), hot = t >= s.std + 4;
+    const r = (ok, short, need, why) => ({ ok, short, need, why, full, half, hot, dt: out.t - t });
+    if (hot && out.t >= t) return r(false, false, true, "heat");
+    if (h == null) return full > s.hi ? r(false, false, true, "humid") : full < s.lo ? r(true, true, true, "dryair") : r(true, false, true, "good");
+    if (h > s.hi) return h - full < 2 ? r(false, false, true, "humid") : r(true, full < s.lo, true, "dries");
+    if (h < s.lo) return full - h < 2 ? r(false, false, true, "dry") : r(true, full > s.hi, true, "moist");
+    if (full > s.hi) return r(false, false, hot, "humid");
+    return r(true, full < s.lo, hot, hot ? "cool" : "fine");
+  }
+  /* Beste Zeit: günstige Stunden zwischen 6 und 22 Uhr, heute vor morgen. Davon die mit dem
+     kleinsten Temperaturunterschied; ist es drinnen zu warm, die kühlste. */
+  function best(hours) {
+    const cost = x => x.a.hot ? x.a.dt : Math.abs(x.a.dt);
+    const usable = x => x.a.ok && x.hour >= 6 && x.hour <= 22;
+    let c = hours.filter(x => usable(x) && x.today); if (!c.length) c = hours.filter(usable);
+    if (!c.length) return null;
+    const top = c.reduce((a, b) => cost(b) < cost(a) - 1e-9 ? b : a), i = hours.indexOf(top);
+    let from = i, to = i;
+    const near = k => hours[k] && c.includes(hours[k]) && cost(hours[k]) <= cost(top) + 1;
+    while (to - from < 2) {
+      const l = near(from - 1), r = near(to + 1);
+      if (!l && !r) break;
+      if (l && (!r || cost(hours[from - 1]) <= cost(hours[to + 1]))) from--; else to++;
+    }
+    return { top, from: hours[from], to: hours[to], i: from, j: to };
+  }
+  const snow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+  /* Regen und Sturm. mm: Niederschlag, p: Wahrscheinlichkeit in % oder null, gust: Böen in km/h */
+  function weather(w) {
+    const wet = w.mm >= .1 && (w.p == null || w.p >= 30) || w.p >= 60;
+    return { wet: wet ? (snow(w.code) ? "Schnee" : "Regen") : "", wind: w.gust >= 65 ? "Sturm" : w.gust >= 50 ? "Böen" : "" };
+  }
+  return { sat, vap, after, assess, best, weather };
+})();
+</script>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id), KEY = "luften.v1";
+const S = { place: null, inn: { t: null, h: null, at: 0 }, set: { lo: 40, hi: 60, std: 20 } };
+try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; if (o.place) S.place = o.place; Object.assign(S.inn, o.inn); Object.assign(S.set, o.set); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let W = null, loadedAt = 0, job = 0, busy = false, choosing = !S.place;
+
+const nf = d => new Intl.NumberFormat("de-DE", { maximumFractionDigits: d });
+const deg = x => nf(1).format(Math.round(x * 10) / 10 || 0) + "\u00a0°C", pct = x => Math.round(x) + "\u00a0%";
+const num = v => { v = v.trim().replace(",", "."); return v === "" ? null : /^\d+(\.\d+)?$/.test(v) ? +v : NaN; };
+const part = (t, o) => new Intl.DateTimeFormat("de-DE", { timeZone: W.tz, ...o }).format(t * 1000);
+const hourOf = t => +new Intl.DateTimeFormat("en-GB", { timeZone: W.tz, hour: "2-digit", hourCycle: "h23" }).format(t * 1000);
+const dayOf = t => part(t, { year: "numeric", month: "2-digit", day: "2-digit" });
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+
+async function getJSON(url) {
+  const c = new AbortController(), k = setTimeout(() => c.abort(), 15000);
+  try { const r = await fetch(url, { signal: c.signal, cache: "no-store" }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(k); }
+}
+async function load() {
+  if (!S.place) return;
+  const me = ++job, vars = "temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_gusts_10m";
+  busy = true; $("problem").hidden = true; if (!W) $("outside").textContent = "Wetter wird geladen …";
+  try {
+    const d = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${S.place.lat}&longitude=${S.place.lon}&current=${vars}&hourly=${vars},precipitation_probability&timezone=auto&timeformat=unixtime&forecast_days=3`);
+    if (me !== job) return;
+    const c = d.current, h = d.hourly;
+    if (![c.temperature_2m, c.relative_humidity_2m].every(Number.isFinite)) throw new Error("leer");
+    // Niederschlag und Böen gelten bei Open-Meteo für die Stunde davor, deshalb i + 1.
+    const hours = h.time.slice(0, -1).map((t, i) => ({ time: t, t: h.temperature_2m[i], h: h.relative_humidity_2m[i], mm: h.precipitation[i + 1], p: h.precipitation_probability[i + 1], code: h.weather_code[i + 1], gust: h.wind_gusts_10m[i + 1] }))
+      .filter(x => Number.isFinite(x.t) && Number.isFinite(x.h));
+    W = { tz: d.timezone, now: { t: c.temperature_2m, h: c.relative_humidity_2m, mm: c.precipitation, p: null, code: c.weather_code, gust: c.wind_gusts_10m }, hours };
+    loadedAt = Date.now();
+  } catch (e) {
+    if (me !== job) return;
+    W = null;
+    $("problemtext").textContent = navigator.onLine === false ? "Keine Internetverbindung. Ohne aktuelles Wetter gibt es keine Empfehlung." : "Das Wetter lässt sich gerade nicht laden.";
+    $("problem").hidden = false;
+  } finally { if (me === job) { busy = false; render(); } }
+}
+
+function reason(a, h) {
+  const { lo, hi } = S.set, dry = `bei vollständigem Luftaustausch nur noch ${pct(a.full)}`;
+  switch (a.why) {
+    case "heat": return "Drinnen ist es warm und draußen nicht kühler. Lüften würde zusätzlich aufheizen.";
+    case "good": return `Die Außenluft ergibt drinnen etwa ${pct(a.full)} Luftfeuchtigkeit. Das liegt im guten Bereich.`;
+    case "dryair": return `Die Außenluft ist trocken: ${dry}. Gib deine Luftfeuchtigkeit ein, dann wird die Empfehlung genauer.`;
+    case "dries": return a.short ? `Es ist zu feucht, und die Außenluft ist trockener. Lüfte aber nicht zu lange: ${dry}.`
+      : a.full > hi ? `Es ist zu feucht. Lüften hilft etwas, die Luft bleibt mit etwa ${pct(a.full)} aber über dem guten Bereich.` : `Es ist zu feucht. Lüften bringt die Luftfeuchtigkeit in den guten Bereich, auf etwa ${pct(a.full)}.`;
+    case "moist": return a.short ? `Es ist zu trocken, und die Außenluft ist feuchter. Lüfte aber nicht zu lange, sonst steigt sie auf ${pct(a.full)}.` : `Es ist zu trocken. Lüften erhöht die Luftfeuchtigkeit auf etwa ${pct(a.full)}.`;
+    case "dry": return `Mit ${pct(h)} ist es schon zu trocken, und die Außenluft macht es nicht besser.`;
+    case "humid": return h != null && h > hi ? "Es ist zu feucht, aber die Außenluft ist nicht trockener." : `Die Außenluft ist zu feucht. Drinnen würden es bis zu ${pct(a.full)} Luftfeuchtigkeit.`;
+    case "cool": return "Draußen ist es kühler als drinnen" + (a.short ? `. Lüfte aber nicht zu lange: ${dry}.` : ", und die Luftfeuchtigkeit bleibt im guten Bereich.");
+    default: return `Deine Luftfeuchtigkeit ist mit ${pct(h)} schon gut.` + (a.short ? ` Wenn du lüftest, dann kurz: ${dry}.` : " Du kannst lüften, sie bleibt im guten Bereich.");
+  }
+}
+const cls = a => !a.ok ? "nein" : a.short ? "kurz" : "ja";
+
+function render() {
+  const inn = { t: S.inn.t ?? S.set.std, h: S.inn.h }, ready = !!W && !!S.place;
+  $("place").textContent = S.place ? S.place.name : "Lüften";
+  $("change").hidden = !S.place; $("change").textContent = choosing ? "Schließen" : "Ort ändern";
+  $("chooser").hidden = !choosing;
+  $("outside").textContent = ready ? `Draußen ${deg(W.now.t)}, ${pct(W.now.h)}` : busy ? "Wetter wird geladen …" : "";
+  for (const id of ["hero", "result", "day"]) $(id).hidden = !ready;
+  $("hints").replaceChildren();
+  const own = S.inn.t != null || S.inn.h != null, old = own && Date.now() - S.inn.at > 6 * 36e5;
+  $("reset").hidden = !own;
+  $("innote").textContent = own ? `Eingegeben: ${new Date(S.inn.at).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })} Uhr.` + (old ? " Das ist länger her. Stimmen die Werte noch?" : "")
+    : `Ohne eigene Werte rechnet die App mit ${deg(S.set.std)}.`;
+  if (!ready) return;
+
+  const a = Kern.assess(W.now, inn, S.set), now = Date.now() / 1000, today = dayOf(now);
+  // Bis Mitternacht, abends mindestens 16 Stunden voraus.
+  const hours = W.hours.filter(x => x.time > now - 3600).filter((x, i) => i < 16 || dayOf(x.time) === today)
+    .map(x => ({ ...x, hour: hourOf(x.time), today: dayOf(x.time) === today, a: Kern.assess(x, inn, S.set), w: Kern.weather(x) }));
+  // Die laufende Stunde zählt mit den aktuellen Werten, damit Antwort und Übersicht zusammenpassen.
+  if (hours.length && hours[0].time <= now) hours[0] = { ...hours[0], t: W.now.t, h: W.now.h, a, current: true };
+  const b = Kern.best(hours), clock = x => x.current ? "jetzt" : (x.today ? "" : "morgen ") + "um " + x.hour + "\u00a0Uhr";
+  const later = !a.ok && a.need && b && !b.top.current;
+  $("answer").textContent = later ? "Besser " + clock(b.top) : !a.ok ? "Lieber nicht" : !a.need ? "Nicht nötig" : a.short ? "Kurz lüften" : "Ja, jetzt lüften";
+  $("hero").className = "hero " + (a.ok && !a.need ? "" : cls(a));
+  $("why").textContent = reason(a, inn.h);
+
+  // Regen- und Sturmhinweis: jetzt oder in den nächsten drei Stunden
+  const w = Kern.weather(W.now), soon = hours.slice(0, 4), g = Math.max(W.now.gust || 0, ...soon.map(x => x.gust || 0)), hints = [];
+  if (g >= 50) hints.push(`${g >= 65 ? "Sturmböen" : "Starke Böen"} bis ${Math.round(g)} km/h in den nächsten Stunden. Lass offene Fenster nicht unbeaufsichtigt.`);
+  const r = soon.find(x => x.w.wet);
+  if (w.wet) hints.push(`Es ${w.wet === "Schnee" ? "schneit" : "regnet"} gerade. Achte auf offene Dach- und Wetterseitenfenster.`);
+  else if (r) hints.push(`${r.w.wet} erwartet, ${r.current ? "noch in dieser Stunde" : `ab etwa ${r.hour}\u00a0Uhr`}.`);
+  for (const t of hints) { const p = el("p", t, "hint"); if ($("hints").children.length) p.style.marginTop = "8px"; $("hints").append(p); }
+  $("hints").hidden = !hints.length;
+
+  // Vorher und nachher
+  const { lo, hi } = S.set, good = x => Math.round(x) < lo ? "zu trocken" : Math.round(x) > hi ? "zu feucht" : "gut";
+  $("resulthead").textContent = inn.h == null ? "Luftfeuchtigkeit nach dem Lüften" : "Vorher und nachher";
+  $("vals").replaceChildren(...(inn.h == null ? [["Vollständiger Austausch", a.full]] : [["Jetzt", inn.h], ["Kurz (halber Austausch)", a.half], ["Vollständiger Austausch", a.full]]).map(([n, v]) => {
+    const d = el("div", null, "val"), l = el("div", null, "line"), s = el("div", null, "scale"), i = el("i"), u = el("u");
+    l.append(el("span", n), el("b", `${pct(v)}, ${good(v)}`));
+    i.style.left = lo + "%"; i.style.width = hi - lo + "%"; u.style.left = Math.min(99, Math.max(1, v)) + "%"; s.setAttribute("aria-hidden", "true"); s.append(i, u); d.append(l, s); return d;
+  }));
+  $("resultnote").textContent = `Gerechnet bei ${deg(inn.t)} Raumtemperatur. Der gute Bereich (${pct(lo)} bis ${pct(hi)}) ist grün markiert. Wände und Möbel geben danach wieder etwas Feuchtigkeit ab.`;
+
+  // Tagesübersicht
+  if (b) {
+    const day = b.top.today ? "Heute" : "Morgen", x = b.from, y = b.to, to = (y.hour + 1) + "\u00a0Uhr";
+    const wet = [...new Set(hours.slice(b.i, b.j + 1).flatMap(z => [z.w.wet, z.w.wind]).filter(Boolean))];
+    $("best").textContent = (x.current ? `Jetzt bis ${to}` : `${day} von ${x.hour} bis ${to}`) + `, bei etwa ${deg(b.top.t)} draußen. ` +
+      (a.hot ? "Dann kühlt Lüften am besten." : "Dann ist der Temperaturunterschied am kleinsten.") + (wet.length ? ` Achtung: ${wet.join(" und ")} möglich.` : "");
+  } else $("best").textContent = "In den nächsten Stunden gibt es zwischen 6 und 23 Uhr keine günstige Zeit.";
+  $("hours").replaceChildren(...hours.map((x, i) => {
+    const li = el("li", null, cls(x.a) + (b && i >= b.i && i <= b.j ? " best" : ""));
+    li.append(el("span", x.current ? "Jetzt" : x.hour + "\u00a0Uhr"), el("b", pct(x.a.full)), el("span", Math.round(x.t) + "\u00a0°C"));
+    for (const n of [x.w.wet, x.w.wind]) if (n) li.append(el("em", n));
+    return li;
+  }));
+  $("daynote").textContent = "Prozent: Luftfeuchtigkeit drinnen nach vollständigem Luftaustausch. Umrandet: beste Zeit.";
+}
+
+/* Eingaben */
+function check(id, min, max, empty) { const v = num($(id).value), bad = v === null ? !empty : !(v >= min && v <= max); $(id).setAttribute("aria-invalid", bad); return bad ? undefined : v; }
+const fmt = v => v == null ? "" : String(v).replace(".", ",");
+function fill() { $("t").value = fmt(S.inn.t ?? S.set.std); $("h").value = fmt(S.inn.h); for (const k of ["lo", "hi", "std"]) $(k).value = fmt(S.set[k]); }
+function indoor(e) {
+  const t = check("t", 5, 40, true), h = check("h", 1, 100, true), bad = t === undefined || h === undefined;
+  $("inerr").hidden = !bad; $("inerr").textContent = "Bitte 5 bis 40 °C und 1 bis 100 % eingeben.";
+  if (bad) return;
+  if (e.target.id === "t" || S.inn.t != null || t !== S.set.std) S.inn.t = t;
+  S.inn.h = h; S.inn.at = Date.now(); save(); render();
+}
+for (const id of ["t", "h"]) $(id).addEventListener("input", indoor);
+$("t").addEventListener("blur", () => { if ($("t").value.trim() === "") $("t").value = fmt(S.set.std); });
+$("reset").onclick = () => { S.inn = { t: null, h: null, at: 0 }; save(); fill(); for (const i of ["t", "h"]) $(i).setAttribute("aria-invalid", false); $("inerr").hidden = true; render(); };
+for (const id of ["lo", "hi", "std"]) $(id).addEventListener("input", () => {
+  const lo = check("lo", 0, 100), hi = check("hi", 0, 100), std = check("std", 5, 35), order = lo !== undefined && hi !== undefined && lo >= hi, bad = order || [lo, hi, std].includes(undefined);
+  $("seterr").hidden = !bad; $("seterr").textContent = order ? "„Von“ muss kleiner sein als „bis“." : "Bitte 0 bis 100 % und 5 bis 35 °C eingeben.";
+  if (bad) return;
+  S.set = { lo, hi, std }; if (S.inn.t == null) $("t").value = fmt(std); save(); render();
+});
+
+/* Ort */
+function setPlace(p) { S.place = p; save(); W = null; choosing = false; $("found").replaceChildren(); $("placemsg").textContent = ""; $("q").value = ""; load(); render(); }
+$("change").onclick = () => { choosing = !choosing; render(); if (choosing) $("q").focus(); };
+let sjob = 0;
+$("search").onsubmit = async e => {
+  e.preventDefault(); const q = $("q").value.trim(), me = ++sjob; $("found").replaceChildren();
+  if (q.length < 2) { $("placemsg").textContent = "Bitte mindestens zwei Zeichen eingeben."; return; }
+  $("placemsg").textContent = "Suche …";
+  try {
+    const d = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=de&format=json`);
+    if (me !== sjob) return;
+    const list = d.results || []; $("placemsg").textContent = list.length ? "" : "Kein Ort gefunden.";
+    $("found").replaceChildren(...list.map(r => { const b = el("button", [...new Set([r.name, r.admin1, r.admin3, r.country].filter(Boolean))].join(", ")); b.type = "button"; b.onclick = () => setPlace({ name: r.name, lat: r.latitude, lon: r.longitude }); return b; }));
+  } catch (err) { if (me === sjob) $("placemsg").textContent = "Die Ortssuche ist gerade nicht erreichbar."; }
+};
+$("gps").onclick = () => {
+  if (!navigator.geolocation) { $("placemsg").textContent = "Dein Browser kann den Standort nicht ermitteln."; return; }
+  $("placemsg").textContent = "Standort wird ermittelt …"; $("gps").disabled = true; sjob++;
+  navigator.geolocation.getCurrentPosition(p => { $("gps").disabled = false; setPlace({ name: "Mein Standort", lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }); },
+    err => { $("gps").disabled = false; $("placemsg").textContent = err.code === 1 ? "Der Standort ist nicht freigegeben. Suche stattdessen nach deinem Ort." : "Der Standort wurde nicht gefunden. Suche stattdessen nach deinem Ort."; }, { timeout: 15000, maximumAge: 600000 });
+};
+$("retry").onclick = () => { load(); render(); };
+const fresh = () => { if (document.hidden || busy) return; if (S.place && Date.now() - loadedAt > 9e5) load(); else render(); };
+document.addEventListener("visibilitychange", fresh); setInterval(fresh, 6e4);
+fill(); load(); render();
+</script>
+</body>
+</html>
