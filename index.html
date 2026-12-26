@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 :root { color-scheme: light dark; --bg: #e6eff2; --card: #fff; --ink: #14303a; --soft: #4b6570; --line: #b9cbd2; --band: #bfe3d3;
-  --ja: #0b6e52; --kurz: #865600; --nein: #a1382a; --ruhig: #33586a; --focus: #0b63b8; --accent: #c94f14; --wall: #f6dfc4; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0f2129; --card: #19313b; --ink: #eaf3f6; --soft: #a9c0c9; --line: #3b5662; --band: #1f6650; --focus: #8cc8ff; --accent: #ff9a5c; --wall: #3a3340; } }
+  --ja: #0b6e52; --kurz: #865600; --nein: #a1382a; --ruhig: #33586a; --focus: #0b63b8; --accent: #c94f14; --wall: #f6dfc4; --g1: #0b8a66; --g2: #c98500; --g3: #b53a4a; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f2129; --card: #19313b; --ink: #eaf3f6; --soft: #a9c0c9; --line: #3b5662; --band: #1f6650; --focus: #8cc8ff; --accent: #ff9a5c; --wall: #3a3340; --g1: #1fa67d; --g2: #c98500; --g3: #e0567f; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.4 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 main { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
@@ -42,14 +42,19 @@ label { display: grid; gap: 4px; font-size: 15px; color: var(--soft); } label in
 .val .line { display: flex; justify-content: space-between; gap: 10px; } .val b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .scale { position: relative; height: 18px; margin-top: 6px; border-radius: 9px; background: var(--bg); }
 .scale i { position: absolute; top: 0; bottom: 0; background: var(--band); } .scale u { position: absolute; top: -1px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--accent); border: 3px solid var(--card); }
-.hours { display: flex; gap: 6px; overflow-x: auto; padding: 3px 3px 8px; margin: 0 -3px; -webkit-overflow-scrolling: touch; list-style: none; }
-.hours li { flex: 0 0 66px; text-align: center; font-size: 14px; border-radius: 12px; padding: 6px 2px; border: 2px solid transparent; font-variant-numeric: tabular-nums; }
-.hours li.best { border-color: var(--accent); background: var(--bg); }
-.hours b { display: flex; align-items: flex-start; justify-content: center; margin: 4px 5px; padding-top: 5px; border-radius: 12px; color: #fff; font-size: 15px; }
-.hours .tube { display: flex; flex-direction: column; justify-content: flex-end; height: 104px; }
-.hours .ja b { background: var(--ja); } .hours .kurz b { background: var(--kurz); } .hours .nein b { background: var(--nein); }
-.hours span { display: block; } .hours em { display: block; font-style: normal; font-size: 13px; font-weight: 700; }
-.key { display: flex; flex-wrap: wrap; gap: 4px 14px; } .key span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; background: var(--c); }
+.pick { min-height: 48px; border-radius: 12px; background: var(--bg); padding: 8px 12px; font-size: 15px; font-variant-numeric: tabular-nums; } .pick b { display: block; font-size: 17px; }
+.graph { --n: 16; position: relative; touch-action: pan-y; cursor: pointer; border-radius: 8px; user-select: none; -webkit-user-select: none; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.graph .r { display: grid; grid-template-columns: 34px repeat(var(--n), minmax(0, 1fr)); } .graph .r > span { grid-row: 1; white-space: nowrap; }
+.graph .n { justify-self: center; width: 0; display: flex; justify-content: center; }
+.plot { height: 128px; border-bottom: 1px solid var(--line); position: relative; }
+.plot .band { position: absolute; left: 34px; right: 0; background: var(--band); opacity: .75; border-radius: 4px; } .plot .y { position: absolute; left: 0; transform: translateY(-50%); }
+.plot .col { grid-row: 1; position: relative; border-radius: 6px 6px 0 0; } .plot .col.sel { background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.plot .col i { position: absolute; left: 50%; width: 62%; max-width: 20px; transform: translateX(-50%); bottom: 0; border-radius: 4px 4px 0 0; background: var(--c); }
+.ja { --c: var(--g1); } .kurz { --c: var(--g2); } .nein { --c: var(--g3); } .graph .nein i, .key span[class].nein::before { background: repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 45%, var(--card)) 3px 6px); }
+.graph .bestline { grid-row: 1; height: 5px; border-radius: 3px; background: var(--accent); margin: 3px 1px; }
+.graph svg, .key svg { width: 13px; height: 13px; display: block; color: var(--ink); } .graph .w { justify-self: center; } .key svg { display: inline-block; vertical-align: -2px; margin-right: 5px; }
+.key span[class].line::before { height: 5px; vertical-align: 3px; } .key .line { --c: var(--accent); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; } .key span[class]::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; background: var(--c); }
 summary { font-weight: 700; font-size: 18px; cursor: pointer; min-height: 30px; } details[open] summary { margin-bottom: 10px; } .row:has(label) { align-items: end; } details.card { display: block; } details .small, details .err { margin-top: 10px; } #placemsg:empty, #found:empty, #hints:empty { display: none; } #change { flex: none; white-space: nowrap; }
 #gps { background: #c94f14; border-color: #c94f14; color: #fff; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } } @keyframes wag { 50% { transform: rotate(7deg); } } @keyframes fall { to { transform: translateY(40px); } }
@@ -93,8 +98,9 @@ footer { color: var(--soft); font-size: 14px; } footer a { color: inherit; }
 
   <section class="card" id="day" hidden>
     <h2>Wann am besten?</h2><p id="best"></p>
-    <ul class="hours" id="hours" tabindex="0" aria-label="Stunden im Überblick"></ul>
-    <div class="key small"><span style="--c:var(--ja)">gut</span><span style="--c:var(--kurz)">nur kurz</span><span style="--c:var(--nein)">ungünstig</span></div>
+    <div class="pick" id="pick"></div>
+    <div class="graph" id="graph" role="slider" tabindex="0" aria-label="Luftfeuchtigkeit nach dem Lüften, Stunde wählen" aria-valuemin="1"></div>
+    <div class="key small" id="key"></div>
     <p class="small" id="daynote"></p>
   </section>
 
@@ -311,8 +317,8 @@ function render() {
   if (!ready) { drawIgel($("problem").hidden ? "hello" : "lost"); return; }
 
   const a = Kern.assess(W.now, inn, S.set), now = Date.now() / 1000, today = dayOf(now);
-  // Bis Mitternacht, abends mindestens 16 Stunden voraus.
-  const hours = W.hours.filter(x => x.time > now - 3600).filter((x, i) => i < 16 || dayOf(x.time) === today)
+  // Die laufende und die 15 folgenden Stunden.
+  const hours = W.hours.filter(x => x.time > now - 3600).slice(0, 16)
     .map(x => ({ ...x, hour: hourOf(x.time), today: dayOf(x.time) === today, a: Kern.assess(x, inn, S.set), w: Kern.weather(x) }));
   // Die laufende Stunde zählt mit den aktuellen Werten, damit Antwort und Übersicht zusammenpassen.
   if (hours.length && hours[0].time <= now) hours[0] = { ...hours[0], t: W.now.t, h: W.now.h, a, current: true };
@@ -349,18 +355,54 @@ function render() {
     $("best").textContent = (x.current ? `Jetzt bis ${to}` : `${day} von ${x.hour} bis ${to}`) + `, bei etwa ${deg(b.top.t)} draußen. ` +
       (a.hot ? "Dann kühlt Lüften am besten." : "Dann ist der Temperaturunterschied am kleinsten.") + (wet.length ? ` Achtung: ${wet.join(" und ")} möglich.` : "");
   } else $("best").textContent = "In den nächsten Stunden gibt es zwischen 6 und 23 Uhr keine günstige Zeit.";
-  $("hours").replaceChildren(...hours.map((x, i) => {
-    const li = el("li", null, cls(x.a) + (b && i >= b.i && i <= b.j ? " best" : ""));
-    li.append(el("span", x.current ? "Jetzt" : x.hour + "\u00a0Uhr"), bar(x.a.full), el("span", Math.round(x.t) + "\u00a0°C"));
-    for (const n of [x.w.wet, x.w.wind]) if (n) li.append(el("em", n));
-    return li;
-  }));
-  $("daynote").textContent = "Prozent: Luftfeuchtigkeit drinnen nach vollständigem Luftaustausch. Orange umrandet: beste Zeit.";
+  drawGraph(hours, b);
+  $("daynote").textContent = "Die Balken zeigen die Luftfeuchtigkeit drinnen nach vollständigem Luftaustausch. Tippe oder wische für die einzelnen Stunden.";
 }
 
 /* Eingaben */
 function check(id, min, max, empty) { const v = num($(id).value), bad = v === null ? !empty : !(v >= min && v <= max); $(id).setAttribute("aria-invalid", bad); return bad ? undefined : v; }
-function bar(v) { const t = el("div", null, "tube"), b = el("b", pct(v)); b.style.height = Math.round(30 + v * .7) + "px"; t.append(b); return t; }
+/* Graph: 16 Stunden in voller Breite. Die gewählte Stunde steht darüber im Klartext. */
+const ICON = {
+  Regen: '<svg viewBox="0 0 16 16"><path d="M8 1C5 5 3 7.6 3 10a5 5 0 0 0 10 0C13 7.6 11 5 8 1Z" fill="currentColor"/></svg>',
+  Schnee: '<svg viewBox="0 0 16 16"><path d="M8 1v14M2 4.5l12 7M14 4.5l-12 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  Wind: '<svg viewBox="0 0 16 16"><path d="M1 6h9a2.5 2.5 0 1 0-2.5-2.5M1 10h11a2.3 2.3 0 1 1-2.3 2.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' };
+let G = [], picked = null, bestTime = null;
+const pickedIndex = () => { const i = G.findIndex(x => x.time === (picked ?? bestTime)); return i < 0 ? 0 : i; };
+function drawGraph(hours, b) {
+  G = hours; bestTime = b ? b.top.time : null;
+  const { lo, hi } = S.set, row = c => el("div", null, "r" + (c ? " " + c : "")), at = (e, i, n = 1) => { e.style.gridColumn = `${i + 2} / span ${n}`; return e; };
+  const plot = row("plot"), band = el("div", null, "band"); band.style.bottom = lo + "%"; band.style.height = hi - lo + "%"; plot.append(band);
+  for (const v of hi - lo < 14 ? [hi] : [hi, lo]) { const y = el("div", v + "\u00a0%", "y"); y.style.top = 100 - v + "%"; plot.append(y); }
+  hours.forEach((x, i) => { const c = at(el("div", null, "col " + cls(x.a)), i), m = el("i"); m.style.height = Math.max(2, x.a.full) + "%"; c.append(m); plot.append(c); });
+  const rows = [plot];
+  if (b) { const l = row(); l.append(at(el("div", null, "bestline"), b.i, b.j - b.i + 1)); rows.push(l); }
+  if (hours.some(x => x.w.wet || x.w.wind)) {
+    const w = row(); hours.forEach((x, i) => { const n = [x.w.wet, x.w.wind && "Wind"].filter(Boolean); if (n.length) { const e = at(el("span", null, "w"), i); e.innerHTML = n.map(k => ICON[k]).join(""); w.append(e); } }); rows.push(w);
+  }
+  for (const [name, f] of [["Uhr", x => x.hour], ["°C", x => String(Math.round(x.t) || 0).replace("-", "−")]]) {
+    const l = row(); l.append(el("span", name)); hours.forEach((x, i) => { if (i % 3 === 0) l.append(at(el("span", f(x), "n"), i)); }); rows.push(l);
+  }
+  $("graph").style.setProperty("--n", hours.length); $("graph").replaceChildren(...rows); $("graph").setAttribute("aria-valuemax", hours.length);
+  const keys = [["gut", "ja"], ["nur kurz", "kurz"], ["ungünstig", "nein"]].map(([t, c]) => el("span", t, c)); if (b) keys.push(el("span", "beste Zeit", "line"));
+  for (const [t, on] of [["Regen", x => x.w.wet === "Regen"], ["Schnee", x => x.w.wet === "Schnee"], ["Wind", x => x.w.wind]]) if (hours.some(on)) { const e = el("span"); e.innerHTML = ICON[t]; e.append(t === "Wind" ? "starke Böen" : t); keys.push(e); }
+  $("key").replaceChildren(...keys);
+  showPick();
+}
+function showPick() {
+  const i = pickedIndex(), x = G[i]; if (!x) return;
+  const head = `${x.current ? "Jetzt" : (x.today ? "" : "Morgen, ") + x.hour + "\u00a0Uhr"}: ${!x.a.ok ? "ungünstig" : x.a.short ? "nur kurz lüften" : "gut"}`;
+  const text = [`drinnen danach ${pct(x.a.full)}`, `draußen ${Math.round(x.t) || 0}\u00a0°C`, x.w.wet, x.w.wind && `Böen ${Math.round(x.gust)}\u00a0km/h`].filter(Boolean).join(", ");
+  $("pick").replaceChildren(el("b", head), text);
+  $("graph").querySelectorAll(".col").forEach((c, k) => c.classList.toggle("sel", k === i));
+  $("graph").setAttribute("aria-valuenow", i + 1); $("graph").setAttribute("aria-valuetext", head + ", " + text);
+}
+const pickAt = e => { const q = $("graph").getBoundingClientRect(), i = Math.floor((e.clientX - q.left - 34) / (q.width - 34) * G.length); picked = G[Math.min(G.length - 1, Math.max(0, i))].time; showPick(); };
+$("graph").addEventListener("pointerdown", e => { if (G.length) pickAt(e); });
+$("graph").addEventListener("pointermove", e => { if (G.length && (e.pointerType === "mouse" || e.buttons)) pickAt(e); });
+$("graph").addEventListener("keydown", e => {
+  const i = pickedIndex(), n = { ArrowRight: i + 1, ArrowUp: i + 1, ArrowLeft: i - 1, ArrowDown: i - 1, Home: 0, End: G.length - 1 }[e.key];
+  if (n === undefined || !G.length) return; e.preventDefault(); picked = G[Math.min(G.length - 1, Math.max(0, n))].time; showPick();
+});
 const fmt = v => v == null ? "" : String(v).replace(".", ",");
 function fill() { $("t").value = fmt(S.inn.t ?? S.set.std); $("h").value = fmt(S.inn.h); for (const k of ["lo", "hi", "std"]) $(k).value = fmt(S.set[k]); }
 function indoor(e) {

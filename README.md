@@ -10,7 +10,7 @@ Im Browsermenü kannst du die App mit „Zum Startbildschirm“ oder „App inst
 
 - **Ort:** Suche nach Name oder Postleitzahl, oder verwende deinen Standort.
 - **Innenwerte:** Ohne Eingabe rechnet die App mit 20 °C. Mit deiner Luftfeuchtigkeit wird die Empfehlung genauer, und du siehst Vorher und Nachher.
-- **Wann am besten:** zeigt die Stunden bis Mitternacht, abends mindestens 16 Stunden voraus.
+- **Wann am besten:** Graph der nächsten 16 Stunden. Antippen oder Wischen zeigt die Werte einer Stunde.
 - **Igel:** Sein Gesicht und das Fenster zeigen die Empfehlung, Kleidung und Himmel das Wetter.
 - **Hinweise:** Regen, Schnee, starke Böen (ab 50 km/h) und Sturmböen (ab 65 km/h).
 - **Einstellungen:** guter Bereich der Luftfeuchtigkeit (40 bis 60 %) und Standardtemperatur.
