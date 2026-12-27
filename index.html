@@ -126,21 +126,21 @@ const Kern = (() => {
     const eo = vap(out.t, out.h), ei = h == null ? eo : vap(ti, h);
     return Math.min(100, (ei + x * (eo - ei)) / sat(ti) * 100);
   };
-  /* ok: Lüften ist günstig. need: Es gibt einen Anlass. why: Grund für den Text.
+  /* ok: Lüften ist günstig. Frische Luft ist immer ein Anlass, auch bei guter Feuchte. why: Grund für den Text.
      short: nur kurz lüften, mit Grund. "dry": Außenluft extrem trocken, "cold": sehr kalt, "rise": Feuchte würde steigen.
      Sonst genügt "gut", auch wenn full unter dem guten Bereich liegt: Wände und Möbel speichern Feuchtigkeit,
      deshalb stellt sich der Wert des vollständigen Austauschs nicht schnell ein. */
   const DRY = 20, COLD = -5;
   function assess(out, inn, s) {
     const { t, h } = inn, full = after(out, t, h, 1), half = after(out, t, h, .5), hot = t >= s.std + 4;
-    const r = (ok, need, why) => ({ ok, need, why, full, half, hot, dt: out.t - t, out: out.t,
+    const r = (ok, why) => ({ ok, why, full, half, hot, dt: out.t - t, out: out.t,
       short: !ok ? "" : full < DRY ? "dry" : out.t <= COLD ? "cold" : h != null && h >= s.lo && full >= h + 1 ? "rise" : "" });
-    if (hot && out.t >= t) return r(false, true, "heat");
-    if (h == null) return full > s.hi ? r(false, true, "humid") : r(true, true, full < s.lo ? "dryair" : "good");
-    if (h > s.hi) return h - full < 2 ? r(false, true, "humid") : r(true, true, "dries");
-    if (h < s.lo) return full - h < 2 ? r(false, true, "dry") : full > s.hi ? { ...r(true, true, "moist"), short: "rise" } : r(true, true, "moist");
-    if (full > s.hi) return r(false, hot, "humid");
-    return r(true, hot, hot ? "cool" : "fine");
+    if (hot && out.t >= t) return r(false, "heat");
+    if (h == null) return full > s.hi ? r(false, "humid") : r(true, full < s.lo ? "dryair" : "good");
+    if (h > s.hi) return h - full < 2 ? r(false, "humid") : r(true, "dries");
+    if (h < s.lo) return full - h < 2 ? r(false, "dry") : full > s.hi ? { ...r(true, "moist"), short: "rise" } : r(true, "moist");
+    if (full > s.hi) return r(false, "humid");
+    return r(true, hot ? "cool" : "fine");
   }
   /* Beste Zeit: günstige Stunden zwischen 6 und 22 Uhr, heute vor morgen. Davon die mit dem
      kleinsten Temperaturunterschied; ist es drinnen zu warm, die kühlste. */
@@ -171,11 +171,11 @@ const Kern = (() => {
 
 <script id="igel">
 "use strict";
-/* ===== Igel am Fenster. mood: yes, short, wait, no, calm, hello, lost =====
+/* ===== Igel am Fenster. mood: yes, short, wait, no, hello, lost =====
    sky: clear, cloud, rain, snow; storm, night, cold, hot: Ja/Nein */
 const Igel = (() => {
   const O = "#dba775", D = "#c95a1c", W = "#fdebd0", K = "#3b2320", R = "#d63f3a", P = "#8b5a3c";
-  const LABEL = { yes: "Der Igel freut sich am offenen Fenster", short: "Der Igel öffnet das Fenster nur einen Flügel weit und zwinkert", wait: "Der Igel döst vor dem geschlossenen Fenster", no: "Der Igel schaut skeptisch, das Fenster ist zu", calm: "Der Igel sitzt entspannt mit einer Tasse Tee am Fenster", hello: "Ein Igel begrüßt dich am Fenster", lost: "Der Igel schaut ratlos" };
+  const LABEL = { yes: "Der Igel freut sich am offenen Fenster", short: "Der Igel öffnet das Fenster nur einen Flügel weit und zwinkert", wait: "Der Igel döst vor dem geschlossenen Fenster", no: "Der Igel schaut skeptisch, das Fenster ist zu", hello: "Ein Igel begrüßt dich am Fenster", lost: "Der Igel schaut ratlos" };
   const line = (d, w = 4, c = K) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const cloud = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><circle cx="0" cy="0" r="15"/><circle cx="19" cy="-9" r="19"/><circle cx="41" cy="0" r="14"/><rect x="-2" y="-2" width="45" height="17" rx="8"/></g>`;
   function sky(o) {
@@ -208,7 +208,6 @@ const Igel = (() => {
     if (m === "wait") return shut(-24) + shut(24) + blush + nose + line("M-5 34q5 3 10 0", 3.2);
     if (m === "no") return (hot ? "" : eye(-24, 5.6) + eye(24, 5.6) + line("M-35 -27l19 6M35 -27l-19 6", 5)) + nose + line("M-8 37q8-7 16 0", 3.2);
     if (m === "lost") return eye(-24) + eye(24) + line("M-34 -28q8 -7 17 -5M34 -23q-8 -3 -17 0", 4) + nose + line("M-8 36q4 -4 8 0t8 0", 3.2);
-    if (m === "calm") return shut(-24) + shut(24) + blush + nose + smile;
     return eye(-24) + eye(24) + blush + nose + smile;
   }
   function draw(o) {
@@ -220,9 +219,8 @@ const Igel = (() => {
     const top = rain ? `<path d="M-46 -40Q-42 -82 0 -82T46 -40Z" fill="#ffc933"/><path d="M-66 -36Q0 -60 66 -36Q62 -26 52 -28Q0 -46 -52 -28Q-62 -26 -66 -36Z" fill="#eda900"/>`
       : hat ? `<path d="M-38 -46Q-34 -84 0 -84T38 -46Z" fill="#2f7f8c"/><path d="M-43 -52Q0 -68 43 -52L42 -37Q0 -53 -42 -37Z" fill="#fff"/><circle cx="0" cy="-84" r="10" fill="#fff"/>` : "";
     const shades = o.hot ? `<g fill="${K}"><path d="M-44 -25h38q2 23-17 23t-21-23Z"/><path d="M44 -25h-38q-2 23 17 23t21-23Z"/><rect x="-8" y="-25" width="16" height="5"/></g>` + line("M-36 -18l8 0M14 -18l8 0", 3, "#ffffff99") : "";
-    const mug = m === "calm" ? `<g transform="translate(163 156)"><path d="M-17 0h34v22q0 12-12 12h-10q-12 0-12-12Z" fill="#2f7f8c"/>${line("M17 6q13 0 11 10t-13 9", 5, "#2f7f8c")}${line("M-6 -8q-5-7 0-13t0-12M8 -8q-5-7 0-13t0-12", 3.5, o.dark ? "#ffffffaa" : "#b98f6c")}</g>` : "";
     const paw = x => `<ellipse cx="${x}" cy="189" rx="14" ry="8.5" fill="${P}"/>`;
-    const arms = m === "calm" ? paw(80) + paw(140) : m === "hello" || m === "yes" ? paw(80) + `<g class="wag"><path d="M134 160Q160 152 163 122" fill="none" stroke="${O}" stroke-width="19" stroke-linecap="round"/><circle cx="163" cy="119" r="12" fill="${P}"/></g>` : paw(80) + paw(126);
+    const arms = m === "hello" || m === "yes" ? paw(80) + `<g class="wag"><path d="M134 160Q160 152 163 122" fill="none" stroke="${O}" stroke-width="19" stroke-linecap="round"/><circle cx="163" cy="119" r="12" fill="${P}"/></g>` : paw(80) + paw(126);
     const extra = m === "wait" ? `<g fill="none" stroke="${o.dark ? "#ffe3c4" : "#7a5a48"}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M153 44h11l-11 13h11"/><path d="M168 18h14l-14 16h14"/></g>` : m === "lost" ? `<g>${line("M158 40q2-12 13-11t10 12q-1 7-10 12v6", 6, o.dark ? "#ffe3c4" : "#7a5a48")}<circle cx="171" cy="70" r="4" fill="${o.dark ? "#ffe3c4" : "#7a5a48"}"/></g>` : "";
     return `<svg viewBox="0 0 360 216" role="img" aria-label="${LABEL[m]}"><defs><clipPath id="fb"><rect x="0" y="0" width="360" height="190"/></clipPath><clipPath id="fw"><rect x="196" y="22" width="144" height="150"/></clipPath></defs>
       ${sky(o)}${windowFrame(m)}<rect x="0" y="192" width="360" height="24" fill="${o.dark ? "#6b4a35" : "#b9835a"}"/><rect x="0" y="189" width="360" height="8" rx="4" fill="${o.dark ? "#8a6247" : "#dba878"}"/>
@@ -230,7 +228,7 @@ const Igel = (() => {
       <path d="M61 190C58 150 76 130 103 130S148 150 145 190Z" fill="${O}"/><path d="M76 190C74 162 86 146 103 146S132 162 130 190Z" fill="${W}"/>
       <g transform="translate(103 ${m === "wait" ? 104 : 98}) rotate(${tilt})">${spikes(0, -6, 53, tip, 26, turn, S1)}${spikes(0, -6, 45, tip - 11, 24, turn, S2)}${wool}${ear(1)}${ear(-1)}
         <path d="M0 -34C-12 -50 -50 -44 -52 -8C-54 26 -26 47 0 47S54 26 52 -8C50 -44 12 -50 0 -34Z" fill="${W}"/>${face(m, o.hot)}${shades}${top}</g>
-      ${arms}${mug}</g>${extra}</svg>`;
+      ${arms}</g>${extra}</svg>`;
   }
   return { draw, LABEL };
 })();
@@ -291,7 +289,7 @@ function reason(a, h) {
     case "dry": return `Mit ${pct(h)} ist es schon zu trocken, und die Außenluft macht es nicht besser.`;
     case "humid": return h != null && h > hi ? "Es ist zu feucht, aber die Außenluft ist nicht trockener." : `Die Außenluft ist zu feucht. Drinnen würden es bis zu ${pct(a.full)} Luftfeuchtigkeit.`;
     case "cool": return plus("Draußen ist es kühler als drinnen.", "Lüften kühlt die Wohnung ab.");
-    default: return plus(`Deine Luftfeuchtigkeit ist mit ${pct(h)} schon gut.`, "Du kannst trotzdem lüften.");
+    default: return plus(`Frische Luft tut gut, und deine Luftfeuchtigkeit ist mit ${pct(h)} im guten Bereich.`, "Beim Lüften steigt sie nicht.");
   }
 }
 let igelKey = "";
@@ -330,11 +328,11 @@ function render() {
   // Die laufende Stunde zählt mit den aktuellen Werten, damit Antwort und Übersicht zusammenpassen.
   if (hours.length && hours[0].time <= now) hours[0] = { ...hours[0], t: W.now.t, h: W.now.h, a, current: true };
   const b = Kern.best(hours), clock = x => x.current ? "jetzt" : (x.today ? "" : "morgen ") + "um " + x.hour + "\u00a0Uhr";
-  const later = !a.ok && a.need && b && !b.top.current;
-  $("answer").textContent = later ? "Besser " + clock(b.top) : !a.ok ? "Lieber nicht" : !a.need ? "Nicht nötig" : a.short ? "Kurz lüften" : "Ja, jetzt lüften";
-  $("hero").className = "hero " + (a.ok && !a.need ? "" : cls(a));
+  const later = !a.ok && b && !b.top.current;
+  $("answer").textContent = later ? "Besser " + clock(b.top) : !a.ok ? "Lieber nicht" : a.short ? "Kurz lüften" : "Ja, jetzt lüften";
+  $("hero").className = "hero " + cls(a);
   $("why").textContent = reason(a, inn.h);
-  drawIgel(later ? "wait" : !a.ok ? "no" : !a.need ? "calm" : a.short ? "short" : "yes");
+  drawIgel(later ? "wait" : !a.ok ? "no" : a.short ? "short" : "yes");
 
   // Regen- und Sturmhinweis: jetzt oder in den nächsten drei Stunden
   const w = Kern.weather(W.now), soon = hours.slice(0, 4), g = Math.max(W.now.gust || 0, ...soon.map(x => x.gust || 0)), hints = [];

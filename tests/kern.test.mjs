@@ -14,7 +14,7 @@ test("halber Austausch liegt in der Mitte, Obergrenze 100 %", () => { near(K.aft
 test("ohne Innenfeuchte", () => { assert.equal(A(12, 80).why, "good"); assert.equal(A(0, 80).why, "dryair"); assert.equal(A(5, 80).short, ""); assert.equal(A(22, 80).ok, false); });
 test("zu feuchte Wohnung", () => { assert.equal(A(12, 80, 20, 70).why, "dries"); assert.equal(A(0, 90, 20, 70).short, ""); assert.equal(A(22, 80, 20, 70).ok, false); });
 test("zu trockene Wohnung", () => { assert.equal(A(-5, 80, 20, 30).why, "dry"); assert.equal(A(12, 80, 20, 30).why, "moist"); });
-test("gute Feuchte: kein Anlass", () => { const a = A(12, 80, 20, 50); assert.equal(a.ok, true); assert.equal(a.need, false); });
+test("gute Feuchte: Lüften ist trotzdem gut", () => { const a = A(12, 80, 20, 50); assert.equal(a.ok, true); assert.equal(a.short, ""); });
 test("zu warm: nur bei kühlerer Außenluft", () => { assert.equal(A(30, 30, 26, 50).why, "heat"); assert.equal(A(18, 70, 26, 50).why, "cool"); });
 const H = (list, ti, hi) => list.map(([hour, t, h, today = true]) => ({ hour, t, h, today, a: A(t, h, ti, hi) }));
 test("beste Zeit: kleinster Temperaturunterschied, nachts nie, heute zuerst", () => {
@@ -32,7 +32,7 @@ test("Regen und Sturm", () => {
 });
 test("nur kurz: extrem trocken, sehr kalt oder steigende Feuchte", () => {
   assert.equal(A(5, 30).short, "dry"); assert.equal(A(-5, 100, 16).short, "cold"); assert.equal(A(-4, 100, 16).short, "");
-  assert.equal(A(12, 80, 20, 45).short, "rise"); assert.equal(A(12, 80, 20, 45).need, false); assert.equal(A(12, 80, 20, 55).short, "");
+  assert.equal(A(12, 80, 20, 45).short, "rise"); assert.equal(A(12, 80, 20, 55).short, "");
   assert.equal(A(12, 80, 20, 30).short, ""); // zu trocken: Steigen ist erwünscht
   assert.equal(A(18, 70, 24, 45).short, "rise");
   assert.equal(A(22, 80).short, "");
