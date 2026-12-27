@@ -28,6 +28,7 @@ input { width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px; b
 input[aria-invalid=true] { border: 2px solid var(--nein); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.acts { display: flex; gap: 8px; flex: none; } .btn { min-height: 46px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: inherit; font-weight: 600; text-decoration: none; display: flex; align-items: center; } @media (max-width: 400px) { .acts > * { padding: 8px 10px; font-size: 15px; } }
 .top b { display: block; font-size: 19px; overflow-wrap: anywhere; } .top span, .small { color: var(--soft); font-size: 15px; }
 .card { background: var(--card); border-radius: 22px; box-shadow: 0 1px 2px #0b2a3514, 0 6px 18px #0b2a3512; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; } .row > .fix { flex: none; }
@@ -65,7 +66,7 @@ footer { color: var(--soft); font-size: 14px; } footer a { color: inherit; }
 </head>
 <body>
 <main>
-  <div class="top"><div><b id="place">Lüften</b><span id="outside"></span></div><button id="change" hidden>Ort ändern</button></div>
+  <div class="top"><div><b id="place">Lüften</b><span id="outside"></span></div><div class="acts"><button id="change" hidden>Ort ändern</button><a class="btn" id="help" href="https://github.com/thepith/luften#readme" target="_blank" rel="noopener">Hilfe</a></div></div>
 
   <div class="stage"><div id="tier"></div><section class="hero" id="hero" aria-live="polite" hidden><h1 id="answer"></h1><p id="why"></p></section></div>
 
