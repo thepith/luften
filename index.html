@@ -126,16 +126,21 @@ const Kern = (() => {
     const eo = vap(out.t, out.h), ei = h == null ? eo : vap(ti, h);
     return Math.min(100, (ei + x * (eo - ei)) / sat(ti) * 100);
   };
-  /* ok: Lüften ist günstig. short: nur kurz. need: Es gibt einen Anlass. why: Grund für den Text. */
+  /* ok: Lüften ist günstig. need: Es gibt einen Anlass. why: Grund für den Text.
+     short: nur kurz lüften, mit Grund. "dry": Außenluft extrem trocken, "cold": sehr kalt, "rise": Feuchte würde steigen.
+     Sonst genügt "gut", auch wenn full unter dem guten Bereich liegt: Wände und Möbel speichern Feuchtigkeit,
+     deshalb stellt sich der Wert des vollständigen Austauschs nicht schnell ein. */
+  const DRY = 20, COLD = -5;
   function assess(out, inn, s) {
     const { t, h } = inn, full = after(out, t, h, 1), half = after(out, t, h, .5), hot = t >= s.std + 4;
-    const r = (ok, short, need, why) => ({ ok, short, need, why, full, half, hot, dt: out.t - t });
-    if (hot && out.t >= t) return r(false, false, true, "heat");
-    if (h == null) return full > s.hi ? r(false, false, true, "humid") : full < s.lo ? r(true, true, true, "dryair") : r(true, false, true, "good");
-    if (h > s.hi) return h - full < 2 ? r(false, false, true, "humid") : r(true, full < s.lo, true, "dries");
-    if (h < s.lo) return full - h < 2 ? r(false, false, true, "dry") : r(true, full > s.hi, true, "moist");
-    if (full > s.hi) return r(false, false, hot, "humid");
-    return r(true, full < s.lo, hot, hot ? "cool" : "fine");
+    const r = (ok, need, why) => ({ ok, need, why, full, half, hot, dt: out.t - t, out: out.t,
+      short: !ok ? "" : full < DRY ? "dry" : out.t <= COLD ? "cold" : h != null && h >= s.lo && full >= h + 1 ? "rise" : "" });
+    if (hot && out.t >= t) return r(false, true, "heat");
+    if (h == null) return full > s.hi ? r(false, true, "humid") : r(true, true, full < s.lo ? "dryair" : "good");
+    if (h > s.hi) return h - full < 2 ? r(false, true, "humid") : r(true, true, "dries");
+    if (h < s.lo) return full - h < 2 ? r(false, true, "dry") : full > s.hi ? { ...r(true, true, "moist"), short: "rise" } : r(true, true, "moist");
+    if (full > s.hi) return r(false, hot, "humid");
+    return r(true, hot, hot ? "cool" : "fine");
   }
   /* Beste Zeit: günstige Stunden zwischen 6 und 22 Uhr, heute vor morgen. Davon die mit dem
      kleinsten Temperaturunterschied; ist es drinnen zu warm, die kühlste. */
@@ -274,18 +279,19 @@ async function load() {
 }
 
 function reason(a, h) {
-  const { lo, hi } = S.set, dry = `bei vollständigem Luftaustausch nur noch ${pct(a.full)}`;
+  const { lo, hi } = S.set;
+  const kurz = { dry: "Die Außenluft ist extrem trocken, lüfte deshalb nur kurz.", cold: `Draußen ist es mit ${deg(a.out)} sehr kalt, lüfte deshalb nur kurz.`, rise: `Beim Lüften könnte die Luftfeuchtigkeit auf bis zu ${pct(a.full)} steigen, lüfte deshalb nur kurz.` }[a.short];
+  const plus = (text, normal = "") => [text, kurz || normal].filter(Boolean).join(" ");
   switch (a.why) {
     case "heat": return "Drinnen ist es warm und draußen nicht kühler. Lüften würde zusätzlich aufheizen.";
-    case "good": return `Die Außenluft ergibt drinnen etwa ${pct(a.full)} Luftfeuchtigkeit. Das liegt im guten Bereich.`;
-    case "dryair": return `Die Außenluft ist trocken: ${dry}. Gib deine Luftfeuchtigkeit ein, dann wird die Empfehlung genauer.`;
-    case "dries": return a.short ? `Es ist zu feucht, und die Außenluft ist trockener. Lüfte aber nicht zu lange: ${dry}.`
-      : a.full > hi ? `Es ist zu feucht. Lüften hilft etwas, die Luft bleibt mit etwa ${pct(a.full)} aber über dem guten Bereich.` : `Es ist zu feucht. Lüften bringt die Luftfeuchtigkeit in den guten Bereich, auf etwa ${pct(a.full)}.`;
-    case "moist": return a.short ? `Es ist zu trocken, und die Außenluft ist feuchter. Lüfte aber nicht zu lange, sonst steigt sie auf ${pct(a.full)}.` : `Es ist zu trocken. Lüften erhöht die Luftfeuchtigkeit auf etwa ${pct(a.full)}.`;
+    case "good": return plus(`Die Außenluft ergibt drinnen etwa ${pct(a.full)} Luftfeuchtigkeit. Das liegt im guten Bereich.`);
+    case "dryair": return plus("Lüften bringt Feuchtigkeit nach draußen.", "Die Außenluft ist trockener als dein guter Bereich, Wände und Möbel gleichen das aber zum Teil aus.") + " Mit deiner Luftfeuchtigkeit wird die Empfehlung genauer.";
+    case "dries": return plus("Es ist zu feucht, und die Außenluft ist trockener.", a.full > hi ? `Lüften hilft etwas, die Luft bleibt aber über ${pct(hi)}.` : "Lüften senkt die Luftfeuchtigkeit.");
+    case "moist": return plus("Es ist zu trocken, und die Außenluft ist feuchter.", "Lüften erhöht die Luftfeuchtigkeit.");
     case "dry": return `Mit ${pct(h)} ist es schon zu trocken, und die Außenluft macht es nicht besser.`;
     case "humid": return h != null && h > hi ? "Es ist zu feucht, aber die Außenluft ist nicht trockener." : `Die Außenluft ist zu feucht. Drinnen würden es bis zu ${pct(a.full)} Luftfeuchtigkeit.`;
-    case "cool": return "Draußen ist es kühler als drinnen" + (a.short ? `. Lüfte aber nicht zu lange: ${dry}.` : ", und die Luftfeuchtigkeit bleibt im guten Bereich.");
-    default: return `Deine Luftfeuchtigkeit ist mit ${pct(h)} schon gut.` + (a.short ? ` Wenn du lüftest, dann kurz: ${dry}.` : " Du kannst lüften, sie bleibt im guten Bereich.");
+    case "cool": return plus("Draußen ist es kühler als drinnen.", "Lüften kühlt die Wohnung ab.");
+    default: return plus(`Deine Luftfeuchtigkeit ist mit ${pct(h)} schon gut.`, "Du kannst trotzdem lüften.");
   }
 }
 let igelKey = "";
@@ -342,12 +348,12 @@ function render() {
   // Vorher und nachher
   const { lo, hi } = S.set, good = x => Math.round(x) < lo ? "zu trocken" : Math.round(x) > hi ? "zu feucht" : "gut";
   $("resulthead").textContent = inn.h == null ? "Luftfeuchtigkeit nach dem Lüften" : "Vorher und nachher";
-  $("vals").replaceChildren(...(inn.h == null ? [["Vollständiger Austausch", a.full]] : [["Jetzt", inn.h], ["Kurz (halber Austausch)", a.half], ["Vollständiger Austausch", a.full]]).map(([n, v]) => {
+  $("vals").replaceChildren(...(inn.h == null ? [["Vollständiger Austausch", a.full]] : [["Jetzt", inn.h], ["Halber Austausch", a.half], ["Vollständiger Austausch", a.full]]).map(([n, v]) => {
     const d = el("div", null, "val"), l = el("div", null, "line"), s = el("div", null, "scale"), i = el("i"), u = el("u");
     l.append(el("span", n), el("b", `${pct(v)}, ${good(v)}`));
     i.style.left = lo + "%"; i.style.width = hi - lo + "%"; i.style.borderRadius = "9px"; u.style.left = Math.min(97, Math.max(3, v)) + "%"; s.setAttribute("aria-hidden", "true"); s.append(i, u); d.append(l, s); return d;
   }));
-  $("resultnote").textContent = `Gerechnet bei ${deg(inn.t)} Raumtemperatur. Der gute Bereich (${pct(lo)} bis ${pct(hi)}) ist grün markiert. Wände und Möbel geben danach wieder etwas Feuchtigkeit ab.`;
+  $("resultnote").textContent = `Gerechnet bei ${deg(inn.t)} Raumtemperatur. Der gute Bereich (${pct(lo)} bis ${pct(hi)}) ist grün markiert. Wände und Möbel speichern Feuchtigkeit. Deshalb ändert sich die Luftfeuchtigkeit langsamer, und der Wert für vollständigen Austausch wird beim normalen Lüften meist nicht erreicht.`;
 
   // Tagesübersicht
   if (b) {
@@ -357,7 +363,7 @@ function render() {
       (a.hot ? "Dann kühlt Lüften am besten." : "Dann ist der Temperaturunterschied am kleinsten.") + (wet.length ? ` Achtung: ${wet.join(" und ")} möglich.` : "");
   } else $("best").textContent = "In den nächsten Stunden gibt es zwischen 6 und 23 Uhr keine günstige Zeit.";
   drawGraph(hours, b);
-  $("daynote").textContent = "Die Balken zeigen die Luftfeuchtigkeit drinnen nach vollständigem Luftaustausch. Tippe oder wische für die einzelnen Stunden.";
+  $("daynote").textContent = "Die Balken zeigen, welche Luftfeuchtigkeit sich drinnen bei vollständigem Austausch ergäbe. Tippe oder wische für die einzelnen Stunden.";
 }
 
 /* Eingaben */
@@ -392,7 +398,7 @@ function drawGraph(hours, b) {
 function showPick() {
   const i = pickedIndex(), x = G[i]; if (!x) return;
   const head = `${x.current ? "Jetzt" : (x.today ? "" : "Morgen, ") + x.hour + "\u00a0Uhr"}: ${!x.a.ok ? "ungünstig" : x.a.short ? "nur kurz lüften" : "gut"}`;
-  const text = [`drinnen danach ${pct(x.a.full)}`, `draußen ${Math.round(x.t) || 0}\u00a0°C`, x.w.wet, x.w.wind && `Böen ${Math.round(x.gust)}\u00a0km/h`].filter(Boolean).join(", ");
+  const text = [`drinnen rechnerisch ${pct(x.a.full)}`, `draußen ${Math.round(x.t) || 0}\u00a0°C`, x.w.wet, x.w.wind && `Böen ${Math.round(x.gust)}\u00a0km/h`].filter(Boolean).join(", ");
   $("pick").replaceChildren(el("b", head), text);
   $("graph").querySelectorAll(".col").forEach((c, k) => c.classList.toggle("sel", k === i));
   $("graph").setAttribute("aria-valuenow", i + 1); $("graph").setAttribute("aria-valuetext", head + ", " + text);

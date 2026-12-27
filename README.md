@@ -17,7 +17,13 @@ Im Browsermenü kannst du die App mit „Zum Startbildschirm“ oder „App inst
 
 ## Berechnung
 
-Entscheidend ist der Wassergehalt der Luft, nicht die relative Feuchte draußen. Die App berechnet den Dampfdruck mit der Magnus-Formel und rechnet ihn auf die Innentemperatur um. „Kurz“ bedeutet, dass die halbe Raumluft ausgetauscht wird.
+Entscheidend ist der Wassergehalt der Luft, nicht die relative Feuchte draußen. Die App berechnet den Dampfdruck mit der Magnus-Formel und rechnet ihn auf die Innentemperatur um.
+
+Wände und Möbel speichern Feuchtigkeit. Die Luftfeuchtigkeit ändert sich deshalb langsamer als gerechnet, und der Wert für vollständigen Austausch wird beim normalen Lüften meist nicht erreicht. „Kurz lüften“ empfiehlt die App nur in diesen Fällen:
+
+- Die Außenluft ist extrem trocken: Drinnen ergäben sich unter 20 %.
+- Es ist sehr kalt: -5 °C oder weniger.
+- Die Luftfeuchtigkeit würde steigen, bliebe aber im guten Bereich. Ist es drinnen zu trocken, gilt das nur, wenn sie über den guten Bereich steigen könnte.
 
 Als beste Zeit gilt die günstige Stunde zwischen 6 und 23 Uhr mit dem kleinsten Temperaturunterschied. Ist es drinnen mindestens 4 °C wärmer als die Standardtemperatur, gilt stattdessen die kühlste Stunde.
 
